@@ -8,7 +8,7 @@ export const site = {
   autor: "markiimm",
   github: "https://github.com/markiimm",
   // Preencha quando o repositório existir, para aparecer o link "Ver o código"
-  repositorio: null as string | null,
+  repositorio: "https://github.com/markiimm/monitor-status" as string | null,
   origem: "São Paulo",
   intervalo: "1 min",
   limite: "10 s",
