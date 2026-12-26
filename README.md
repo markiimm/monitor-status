@@ -1,5 +1,7 @@
 # Plantão: monitor de status sem servidor
 
+**Ao vivo:** https://monitor-status-seven.vercel.app
+
 ![Página do Plantão](prints/desktop.png)
 
 Página pública que mostra se meus sites e algumas APIs públicas estão no ar. Cada serviço é testado a cada minuto a partir de São Paulo, o histórico fica guardado por 90 dias e o Discord recebe um aviso quando algo cai e quando volta. Qualquer pessoa também pode testar o próprio site na hora.

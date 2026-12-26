@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
 
       const final = saltos[saltos.length - 1];
       const certFinal =
-        atual.hostname === url.hostname
+        atual.hostname === url.hostname && url.protocol === "https:"
           ? await ssl
           : atual.protocol === "https:"
             ? await certificado(atual.hostname)

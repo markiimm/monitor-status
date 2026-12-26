@@ -4,7 +4,7 @@ export const site = {
   titulo: "Plantão · status dos meus serviços",
   descricao:
     "Monitor de disponibilidade feito com Supabase: cada serviço é testado a cada minuto, a partir de São Paulo. Teste o seu site também.",
-  url: "https://monitor-status.vercel.app",
+  url: "https://monitor-status-seven.vercel.app",
   autor: "markiimm",
   github: "https://github.com/markiimm",
   // Preencha quando o repositório existir, para aparecer o link "Ver o código"

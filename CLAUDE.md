@@ -37,6 +37,6 @@ Página pública de status: testa sites e APIs a cada minuto, guarda o históric
 - `src/data/site.ts`: textos, links e as etapas do "Como funciona".
 
 ## Próximos passos
-- Publicar na Vercel e criar o repositório no GitHub (preencher `site.repositorio` e `site.url`).
+- Publicado em https://monitor-status-seven.vercel.app (Vercel, deploy a cada push na `main`). Repositório público: github.com/markiimm/monitor-status.
 - Cadastrar o webhook do Discord no Vault.
 - Ideias: imagem OG com o uptime atual, aviso de SSL perto de vencer também nos serviços monitorados, página por serviço.
