@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fundo: #08090c;
+  --color-superficie: #111317;
+  --color-superficie-2: #1a1c22;
+  --color-linha: #ffffff14;
+  --color-linha-forte: #ffffff24;
+  --color-texto: #eef0f4;
+  --color-texto-2: #9aa0ad;
+  --color-texto-3: #6b7080;
+  --color-acento: #3dd68c;
+
+  /* cores de estado: só em pontos, barras e alertas */
+  --color-falha: #f0364b;
+  --color-aviso: #f5c518;
+  --color-vazio: #22252c;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  color-scheme: dark;
+}
+
+::selection {
+  background: #3dd68c33;
+}
+
+/* ---------- Animações (clean: entram uma vez, sem bounce, sem loop) ---------- */
+:root {
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes crescer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes trocar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.entrar {
+  animation: subir 0.7s var(--suave) both;
+  animation-delay: var(--atraso, 0ms);
+}
+
+.crescer {
+  transform-origin: bottom;
+  animation: crescer 0.6s var(--suave) both;
+  animation-delay: var(--atraso, 0ms);
+}
+
+.trocar {
+  display: inline-block;
+  animation: trocar 0.3s var(--suave);
+}
+
+.tracar {
+  stroke-dasharray: 1;
+  animation: tracar 1.2s var(--suave) both;
+}
+
+.revelar-ativo .revelar {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s var(--suave),
+    transform 0.8s var(--suave);
+  transition-delay: var(--atraso, 0ms);
+}
+.revelar-ativo .revelar.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Ponto de status "respirando": anel que expande e some (cor = currentColor) */
+@keyframes respirar {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+.respirar {
+  background: currentColor;
+  animation: respirar 2.4s ease-out infinite;
+}
+
+/* Eco no último ponto do gráfico (SVG) */
+@keyframes eco {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.eco {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eco 2.4s ease-out infinite;
+}
+
+/* Emoji do resultado aparece crescendo (sem passar do tamanho final) */
+@keyframes surgir {
+  from {
+    transform: scale(0.4) rotate(-12deg);
+    opacity: 0;
+  }
+}
+.surgir {
+  display: inline-block;
+  animation: surgir 0.5s var(--suave) both;
+}
+
+/* Emoji que balança de leve ao passar o mouse */
+.acenar {
+  display: inline-block;
+  transition: transform 0.3s var(--suave);
+}
+*:hover > .acenar {
+  transform: rotate(-10deg) scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrar,
+  .crescer,
+  .trocar,
+  .tracar,
+  .respirar,
+  .eco,
+  .surgir {
+    animation: none;
+  }
+  .acenar {
+    transition: none;
+  }
+  .revelar-ativo .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

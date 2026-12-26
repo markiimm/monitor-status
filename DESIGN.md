@@ -1,0 +1,45 @@
+# DESIGN: monitor-status
+
+Preset base: `escuro-produto` (skill web-design).
+
+## Tokens (`src/app/globals.css`, `@theme`)
+| Token | Valor | Uso |
+|---|---|---|
+| fundo | #08090c | página |
+| superficie / superficie-2 | #111317 / #1a1c22 | cards / hover |
+| linha / linha-forte | #ffffff14 / #ffffff24 | bordas finas |
+| texto / texto-2 / texto-3 | #eef0f4 / #9aa0ad / #6b7080 | principal / secundário / rótulos |
+| acento | #3dd68c | verde terminal: status "no ar", sparkline, rótulos das etapas |
+| falha | #f0364b | só para falha (ponto, barra, selo "fora do ar") |
+| aviso | #f5c518 | só para dia entre 95% e 99,5% |
+| vazio | #22252c | dia sem dados |
+
+Vermelho e amarelo são **cores de estado**, não acentos: só aparecem quando os dados pedem.
+
+## Tipografia
+- Geist (títulos e corpo, peso 500–600, tracking -0.02 a -0.03em nos títulos).
+- Geist Mono para números, URLs, rótulos e legendas. Números com `tabular-nums` para não "pular" ao atualizar.
+
+## Decisões
+- Título do topo é o próprio estado (frase com emoji, ver abaixo): a resposta vem antes de qualquer gráfico.
+- Painel de resumo à direita com dados reais (uptime, latência, incidentes): faz o papel do "produto no hero".
+- Barras de 90 dias no desktop e 30 no celular (90 barras ficam finas demais em 375 px).
+- Sparkline com os últimos 90 testes e tracinho vermelho em cada falha.
+- "Como funciona" no fim, para quem chega pelo LinkedIn entender a arquitetura em 10 segundos.
+
+## Emojis e personalidade (pedido do usuário, 25/12/2026)
+- Título do topo muda com o estado e a hora (☀️ manhã, ☕ tarde, 🌆 noite, 🌙 madrugada, 🚨 falha). Frases em `src/data/site.ts`.
+- Emoji de humor na latência: ⚡ até 300 ms, 🙂 até 1 s, 🐢 acima, 😵 sem resposta.
+- Emojis nos grupos, nas etapas do "Como funciona", nos incidentes (✅/🔴) e no resumo.
+- Tom leve e direto ("E o seu site, tá no ar? 🤔"), sem cara de anúncio.
+
+## Animações
+- Uma vez só: entrada em cascata no topo, barras crescendo, sparkline sendo traçada, números contando até o valor, seções aparecendo ao rolar, emoji do resultado surgindo.
+- Contínuas e discretas (pedido do usuário): ponto de status "respirando" (anel que expande), eco no último ponto de cada sparkline, linha do minuto enchendo sob o cabeçalho e contagem "próximo teste em X s".
+- Hover: emojis balançam de leve (`.acenar`).
+- Curva `cubic-bezier(0.22, 1, 0.36, 1)`, sem bounce. Tudo desligado com `prefers-reduced-motion`.
+
+## Proibições
+- Segundo acento além do verde.
+- Movimento contínuo chamativo (piscar, tremer, girar): o loop tem que ser lento e sutil.
+- Número que não vem do banco (nada de uptime "de exemplo").
