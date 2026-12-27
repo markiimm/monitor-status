@@ -37,7 +37,7 @@ Vermelho e amarelo são **cores de estado**, não acentos: só aparecem quando o
 
 ## Animações
 - Uma vez só: entrada em cascata no topo, barras crescendo, sparkline sendo traçada, números contando até o valor, seções aparecendo ao rolar, ícone do resultado surgindo.
-- Contínuas e discretas (pedido do usuário): ponto de status "respirando" (anel que expande), eco no último ponto de cada sparkline, linha do minuto enchendo sob o cabeçalho e contagem "próximo teste em X s".
+- Contínuas e discretas: ponto de status "respirando" (anel que expande), eco no último ponto de cada sparkline, linha do minuto enchendo sob o cabeçalho e contagem "próximo teste em X s".
 - Hover: ícones balançam ou giram de leve (`.acenar`).
 - Curva `cubic-bezier(0.22, 1, 0.36, 1)`, sem bounce. Tudo desligado com `prefers-reduced-motion`.
 
