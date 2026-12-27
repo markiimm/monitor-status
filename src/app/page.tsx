@@ -27,6 +27,7 @@ import {
   Revelador,
   TempoRelativo,
 } from "@/components/AoVivo";
+import { Console } from "@/components/Console";
 import { duo, IconeIncidente, iconeDaHora } from "@/components/Icones";
 import { LinhaServico } from "@/components/Servico";
 import { TesteSeuSite } from "@/components/TesteSeuSite";
@@ -220,27 +221,41 @@ export default async function Pagina() {
             </a>
           </div>
 
-          <div className="entrar rounded-lg border border-linha bg-superficie" style={atraso(350)}>
-            <div className="flex items-center justify-between border-b border-linha px-5 py-3 font-mono text-xs text-texto-3">
-              <span>últimas 24 h</span>
-              <span>{inteiro(painel.total_verificacoes)} testes no total</span>
+          <div className="flex flex-col gap-4">
+            <div
+              className="entrar rounded-lg border border-linha bg-superficie"
+              style={atraso(350)}
+            >
+              <div className="flex items-center justify-between border-b border-linha px-5 py-3 font-mono text-xs text-texto-3">
+                <span>últimas 24 h</span>
+                <span>{inteiro(painel.total_verificacoes)} testes no total</span>
+              </div>
+              <dl className="divide-y divide-linha">
+                {resumo.map(({ Icone, rotulo, valor, tipo }) => (
+                  <div key={rotulo} className="group flex items-center justify-between px-5 py-3.5">
+                    <dt className="flex items-center gap-2.5 text-sm text-texto-2">
+                      <Icone
+                        {...duo}
+                        className="size-[18px] text-acento transition-transform duration-300 group-hover:scale-110"
+                      />
+                      {rotulo}
+                    </dt>
+                    <dd className="font-mono text-lg tabular-nums">
+                      <ContaNumero valor={valor} tipo={tipo} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="divide-y divide-linha">
-              {resumo.map(({ Icone, rotulo, valor, tipo }) => (
-                <div key={rotulo} className="group flex items-center justify-between px-5 py-3.5">
-                  <dt className="flex items-center gap-2.5 text-sm text-texto-2">
-                    <Icone
-                      {...duo}
-                      className="size-[18px] text-acento transition-transform duration-300 group-hover:scale-110"
-                    />
-                    {rotulo}
-                  </dt>
-                  <dd className="font-mono text-lg tabular-nums">
-                    <ContaNumero valor={valor} tipo={tipo} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <div className="entrar" style={atraso(450)}>
+              <Console
+                itens={servicos.map((s) => ({
+                  host: new URL(s.url).hostname.replace(/^www\./, ""),
+                  ms: s.latencia_agora,
+                  ok: s.ok_agora,
+                }))}
+              />
+            </div>
           </div>
         </section>
 

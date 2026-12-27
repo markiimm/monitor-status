@@ -41,6 +41,10 @@ Vermelho e amarelo são **cores de estado**, não acentos: só aparecem quando o
 - Hover: ícones balançam ou giram de leve (`.acenar`).
 - Curva `cubic-bezier(0.22, 1, 0.36, 1)`, sem bounce. Tudo desligado com `prefers-reduced-motion`.
 
+## Console ao vivo e prévia (26/12/2026)
+- O console no topo é o único movimento em loop além da respiração dos pontos: digita `GET host`, mostra reticências pelo tempo proporcional à latência real e responde com ms + ícone. Com `prefers-reduced-motion`, mostra o último ciclo parado.
+- Imagem OG (1200×630): mesma paleta e fontes da página, estado geral à esquerda (uptime e latência grandes) e lista de serviços com mini gráfico à direita. Texto curto o bastante para não quebrar linha.
+
 ## Proibições
 - Segundo acento além do verde.
 - Movimento contínuo chamativo (piscar, tremer, girar): o loop tem que ser lento e sutil.

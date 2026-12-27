@@ -155,7 +155,50 @@ html {
   transform: rotate(-10deg) scale(1.15);
 }
 
+/* Console ao vivo: linha nova sobe, cursor pisca, reticências enquanto espera */
+@keyframes linha-console {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.linha-console {
+  animation: linha-console 0.35s var(--suave) both;
+}
+@keyframes piscar {
+  50% {
+    opacity: 0;
+  }
+}
+.cursor-console {
+  color: var(--color-acento);
+  animation: piscar 0.8s steps(1) infinite;
+}
+@keyframes pontinhos {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
+  }
+}
+.pontinhos::after {
+  content: "";
+  display: inline-block;
+  width: 3ch;
+  animation: pontinhos 0.9s steps(1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .linha-console,
+  .cursor-console,
+  .pontinhos::after,
   .entrar,
   .crescer,
   .trocar,

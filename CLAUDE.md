@@ -31,6 +31,10 @@ Página pública de status: testa sites e APIs a cada minuto, guarda o históric
 ## Estrutura
 - `src/app/page.tsx`: página inteira (topo, grupos, incidentes, como funciona).
 - `src/components/Servico.tsx`: linha de serviço, barras de 90 dias, sparkline de latência.
+- `src/components/Console.tsx`: console que "digita" os testes um a um, com os valores reais do último ciclo.
+- `src/components/Icones.tsx`: ícones Phosphor (duotone) e favicon dos serviços.
+- `src/app/opengraph-image.tsx`: imagem de prévia gerada com os dados ao vivo (revalida a cada 60 s), fontes em `assets/fontes/`. `twitter-image.tsx` reaproveita a mesma.
+- `divulgacao/`: scripts do vídeo de 15 s (gravação com puppeteer + trilha sintetizada). Ver `divulgacao/LEIA-ME.md`.
 - `src/components/AoVivo.tsx`: atualização logo após cada ciclo, contagem até o próximo teste, linha do minuto, números contando, "há X s", revelar ao rolar.
 - `src/components/TesteSeuSite.tsx`: formulário e resultado do teste avulso.
 - `src/lib/painel.ts`: tipos e leitura da RPC. `src/lib/formato.ts`: números e datas em pt-BR (fuso de São Paulo).
@@ -39,4 +43,4 @@ Página pública de status: testa sites e APIs a cada minuto, guarda o históric
 ## Próximos passos
 - Publicado em https://monitor-status-seven.vercel.app (Vercel, deploy a cada push na `main`). Repositório público: github.com/markiimm/monitor-status.
 - Cadastrar o webhook do Discord no Vault.
-- Ideias: imagem OG com o uptime atual, aviso de SSL perto de vencer também nos serviços monitorados, página por serviço.
+- Ideias: aviso de SSL perto de vencer também nos serviços monitorados, página por serviço.
