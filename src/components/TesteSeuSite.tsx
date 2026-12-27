@@ -1,46 +1,73 @@
 "use client";
 
+import {
+  ArrowBendDownRight,
+  ArrowCounterClockwise,
+  CircleNotch,
+  Clock,
+  Globe,
+  HandPalm,
+  Handshake,
+  LockKey,
+  LockOpen,
+  MagnifyingGlass,
+  Plugs,
+  Prohibit,
+  Question,
+  ShieldWarning,
+  Skull,
+  Timer,
+  Warning,
+  XCircle,
+} from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { ResultadoTeste } from "@/app/api/testar/route";
+import { duo, IconeLatencia } from "@/components/Icones";
 import { humorDaLatencia } from "@/lib/formato";
 
-const etapasCarregando = [
-  "🔎 Procurando o endereço no DNS…",
-  "🤝 Conectando no servidor…",
-  "⏱️ Esperando a resposta…",
+const etapasCarregando: { Icone: Icon; texto: string }[] = [
+  { Icone: MagnifyingGlass, texto: "Procurando o endereço no DNS…" },
+  { Icone: Handshake, texto: "Conectando no servidor…" },
+  { Icone: Timer, texto: "Esperando a resposta…" },
 ];
 
 type Estado = { tipo: "parado" } | { tipo: "testando" } | { tipo: "pronto"; r: ResultadoTeste };
 
+const iconeDoErro: Record<Extract<ResultadoTeste, { ok: false }>["tipo"], Icon> = {
+  invalido: Question,
+  bloqueado: Prohibit,
+  dns: Globe,
+  tempo: Clock,
+  conexao: Plugs,
+  ssl: ShieldWarning,
+  limite: HandPalm,
+};
+
 function veredito(r: ResultadoTeste) {
-  if (!r.ok) {
-    const emoji = {
-      invalido: "🤔",
-      bloqueado: "🚫",
-      dns: "🤷",
-      tempo: "⏳",
-      conexao: "🔌",
-      ssl: "🔓",
-      limite: "✋",
-    }[r.tipo];
-    return { emoji, titulo: r.erro, tom: "falha" as const };
-  }
+  if (!r.ok)
+    return { Icone: iconeDoErro[r.tipo], humor: null, titulo: r.erro, tom: "falha" as const };
   if (!r.no_ar)
-    return { emoji: "🔴", titulo: `Respondeu com erro ${r.status}`, tom: "falha" as const };
+    return {
+      Icone: XCircle,
+      humor: null,
+      titulo: `Respondeu com erro ${r.status}`,
+      tom: "falha" as const,
+    };
   const humor = humorDaLatencia(r.ms);
   const titulo =
-    humor.emoji === "⚡"
+    humor.nivel === "rapido"
       ? "No ar e voando"
-      : humor.emoji === "🙂"
+      : humor.nivel === "normal"
         ? "No ar, tudo certo"
         : "No ar, mas devagar";
-  return { emoji: humor.emoji, titulo, tom: "ok" as const };
+  return { Icone: null, humor, titulo, tom: "ok" as const };
 }
 
-function textoSsl(dias: number) {
-  if (dias < 0) return { emoji: "💀", texto: `venceu há ${-dias} dias` };
-  if (dias <= 14) return { emoji: "⚠️", texto: `vence em ${dias} dias` };
-  return { emoji: "🔒", texto: `vale por mais ${dias} dias` };
+function textoSsl(dias: number): { Icone: Icon; cor: string; texto: string } {
+  if (dias < 0) return { Icone: Skull, cor: "text-falha", texto: `venceu há ${-dias} dias` };
+  if (dias <= 14) return { Icone: Warning, cor: "text-aviso", texto: `vence em ${dias} dias` };
+  return { Icone: LockKey, cor: "text-acento", texto: `vale por mais ${dias} dias` };
 }
 
 export function TesteSeuSite() {
@@ -111,22 +138,47 @@ export function TesteSeuSite() {
 
       <div aria-live="polite" className="mt-5 min-h-24">
         {estado.tipo === "parado" && (
-          <p className="text-sm text-texto-3">
-            O teste sai do mesmo lugar do monitor (São Paulo). Nada fica salvo. 🤫
+          <p className="flex items-center gap-2 text-sm text-texto-3">
+            <LockKey {...duo} className="size-4 shrink-0" />O teste sai do mesmo lugar do monitor
+            (São Paulo). Nada fica salvo.
           </p>
         )}
 
         {estado.tipo === "testando" && (
-          <p key={etapa} className="trocar font-mono text-sm text-texto-2">
-            {etapasCarregando[etapa]}
-          </p>
+          <div className="flex items-center gap-3 font-mono text-sm text-texto-2">
+            <CircleNotch aria-hidden className="size-5 shrink-0 animate-spin text-acento" />
+            <span key={etapa} className="trocar flex items-center gap-2">
+              {(() => {
+                const { Icone, texto } = etapasCarregando[etapa];
+                return (
+                  <>
+                    <Icone {...duo} className="size-4" />
+                    {texto}
+                  </>
+                );
+              })()}
+            </span>
+          </div>
         )}
 
         {r && v && (
           <div key={JSON.stringify(r).length} className="entrar">
             <div className="flex items-center gap-3">
-              <span className="surgir text-3xl" aria-hidden>
-                {v.emoji}
+              <span
+                className={`surgir grid size-11 shrink-0 place-items-center rounded-md ${v.tom === "falha" ? "bg-falha/10 text-falha" : "bg-acento/10 text-acento"}`}
+                aria-hidden
+              >
+                {v.Icone ? (
+                  <v.Icone {...duo} className="size-6" />
+                ) : (
+                  v.humor && (
+                    <IconeLatencia
+                      nivel={v.humor.nivel}
+                      rotulo={v.humor.rotulo}
+                      className="size-6"
+                    />
+                  )
+                )}
               </span>
               <p
                 className={`text-xl font-semibold tracking-[-0.02em] ${v.tom === "falha" ? "text-falha" : ""}`}
@@ -153,7 +205,17 @@ export function TesteSeuSite() {
                     <dd className="mt-1 text-sm">
                       {r.ssl ? (
                         <>
-                          {textoSsl(r.ssl.dias).emoji} {textoSsl(r.ssl.dias).texto}
+                          <span className="flex items-center gap-1.5">
+                            {(() => {
+                              const { Icone, cor, texto } = textoSsl(r.ssl.dias);
+                              return (
+                                <>
+                                  <Icone {...duo} className={`size-4 shrink-0 ${cor}`} />
+                                  {texto}
+                                </>
+                              );
+                            })()}
+                          </span>
                           {r.ssl.emissor && (
                             <span className="block font-mono text-xs text-texto-3">
                               {r.ssl.emissor}
@@ -161,7 +223,10 @@ export function TesteSeuSite() {
                           )}
                         </>
                       ) : (
-                        <span className="text-aviso">🔓 sem HTTPS</span>
+                        <span className="flex items-center gap-1.5 text-aviso">
+                          <LockOpen {...duo} className="size-4 shrink-0" />
+                          sem HTTPS
+                        </span>
                       )}
                     </dd>
                   </div>
@@ -169,8 +234,9 @@ export function TesteSeuSite() {
 
                 {r.saltos.length > 1 && (
                   <div className="mt-4">
-                    <p className="text-xs text-texto-3">
-                      ↪️ {r.saltos.length - 1} redirecionamento{r.saltos.length > 2 ? "s" : ""}
+                    <p className="flex items-center gap-1.5 text-xs text-texto-3">
+                      <ArrowBendDownRight {...duo} className="size-3.5" />
+                      {r.saltos.length - 1} redirecionamento{r.saltos.length > 2 ? "s" : ""}
                     </p>
                     <ol className="mt-2 space-y-1 font-mono text-xs">
                       {r.saltos.map((s, i) => (
@@ -195,8 +261,12 @@ export function TesteSeuSite() {
                 setUrl("");
                 campo.current?.focus();
               }}
-              className="mt-5 text-sm text-texto-2 underline-offset-4 transition-colors hover:text-texto hover:underline"
+              className="group mt-5 flex items-center gap-1.5 text-sm text-texto-2 transition-colors hover:text-texto"
             >
+              <ArrowCounterClockwise
+                aria-hidden
+                className="size-4 transition-transform duration-300 group-hover:-rotate-90"
+              />
               Testar outro site
             </button>
           </div>

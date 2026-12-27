@@ -1,4 +1,12 @@
-import { dataCurta, humorDaLatencia, ms, porcento, ultimosDias } from "@/lib/formato";
+import { Favicon, IconeLatencia } from "@/components/Icones";
+import {
+  dataCurta,
+  humorDaLatencia,
+  ms,
+  porcento,
+  ultimosDias,
+  type NivelLatencia,
+} from "@/lib/formato";
 import { estadoDe, type Dia, type Estado, type Ponto, type Servico } from "@/lib/painel";
 
 const corDoEstado: Record<Estado, string> = {
@@ -126,25 +134,17 @@ function Sparkline({ pontos }: { pontos: Ponto[] }) {
 function Numero({
   rotulo,
   valor,
-  emoji,
+  humor,
 }: {
   rotulo: string;
   valor: string;
-  emoji?: { emoji: string; rotulo: string };
+  humor?: { nivel: NivelLatencia; rotulo: string };
 }) {
   return (
     <div className="min-w-16 text-right">
       <dt className="text-xs text-texto-3">{rotulo}</dt>
-      <dd className="mt-0.5 font-mono text-sm tabular-nums text-texto">
-        {emoji && (
-          <span
-            className="acenar mr-1.5 cursor-default"
-            title={emoji.rotulo}
-            aria-label={emoji.rotulo}
-          >
-            {emoji.emoji}
-          </span>
-        )}
+      <dd className="mt-0.5 flex items-center justify-end gap-1.5 font-mono text-sm tabular-nums text-texto">
+        {humor && <IconeLatencia nivel={humor.nivel} rotulo={humor.rotulo} />}
         <span key={valor} className="trocar">
           {valor}
         </span>
@@ -158,27 +158,35 @@ export function LinhaServico({ servico }: { servico: Servico }) {
   const enderecoCurto = servico.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   return (
-    <li className="px-5 py-6 sm:px-6">
+    <li className="group/linha px-5 py-6 transition-colors hover:bg-white/[0.015] sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <PontoEstado estado={estado} />
-            <h3 className="font-medium tracking-[-0.01em]">{servico.nome}</h3>
-            <span className="sr-only">: {textoDoEstado[estado]}</span>
-            {estado === "falha" && (
-              <span className="rounded-sm bg-falha/15 px-1.5 py-0.5 font-mono text-[11px] text-falha">
-                fora do ar
-              </span>
-            )}
+        <div className="flex min-w-0 items-center gap-3.5">
+          {/* favicon real com o ponto de estado no canto */}
+          <span className="relative shrink-0 transition-transform duration-300 group-hover/linha:-rotate-6">
+            <Favicon url={servico.url} />
+            <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-full bg-superficie p-[3px]">
+              <PontoEstado estado={estado} />
+            </span>
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h3 className="font-medium tracking-[-0.01em]">{servico.nome}</h3>
+              <span className="sr-only">: {textoDoEstado[estado]}</span>
+              {estado === "falha" && (
+                <span className="rounded-sm bg-falha/15 px-1.5 py-0.5 font-mono text-[11px] text-falha">
+                  fora do ar
+                </span>
+              )}
+            </div>
+            <a
+              href={servico.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-0.5 block max-w-64 truncate font-mono text-xs text-texto-3 transition-colors hover:text-texto-2 sm:max-w-96"
+            >
+              {enderecoCurto}
+            </a>
           </div>
-          <a
-            href={servico.url}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-1 block max-w-72 truncate font-mono text-xs text-texto-3 transition-colors hover:text-texto-2 sm:max-w-96"
-          >
-            {enderecoCurto}
-          </a>
         </div>
 
         <div className="flex items-center gap-6">
@@ -189,7 +197,7 @@ export function LinhaServico({ servico }: { servico: Servico }) {
             <Numero
               rotulo="agora"
               valor={ms(servico.latencia_agora)}
-              emoji={
+              humor={
                 servico.ok_agora === null
                   ? undefined
                   : humorDaLatencia(servico.ok_agora ? servico.latencia_agora : null)

@@ -143,6 +143,7 @@ html {
 .surgir {
   display: inline-block;
   animation: surgir 0.5s var(--suave) both;
+  animation-delay: var(--atraso, 0ms);
 }
 
 /* Emoji que balança de leve ao passar o mouse */

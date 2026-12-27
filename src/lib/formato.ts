@@ -52,12 +52,14 @@ export function ultimosDias(n: number): string[] {
   });
 }
 
-// Emoji de "humor" para o tempo de resposta
-export function humorDaLatencia(valor: number | null) {
-  if (valor === null) return { emoji: "😵", rotulo: "sem resposta" };
-  if (valor < 300) return { emoji: "⚡", rotulo: "rápido" };
-  if (valor < 1000) return { emoji: "🙂", rotulo: "normal" };
-  return { emoji: "🐢", rotulo: "lento" };
+export type NivelLatencia = "rapido" | "normal" | "lento" | "sem";
+
+// "Humor" do tempo de resposta (o ícone de cada nível fica em components/Icones.tsx)
+export function humorDaLatencia(valor: number | null): { nivel: NivelLatencia; rotulo: string } {
+  if (valor === null) return { nivel: "sem", rotulo: "sem resposta" };
+  if (valor < 300) return { nivel: "rapido", rotulo: "rápido" };
+  if (valor < 1000) return { nivel: "normal", rotulo: "normal" };
+  return { nivel: "lento", rotulo: "lento" };
 }
 
 export function horaEmSaoPaulo(): number {
