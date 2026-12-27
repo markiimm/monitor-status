@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleNotch } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ms, porcento } from "@/lib/formato";
@@ -25,8 +26,15 @@ export function ProximoTeste() {
   }, []);
   if (seg === null) return null;
   return (
-    <span className="tabular-nums">
-      {seg >= 58 ? "testando agora… 🔄" : `próximo teste em ${seg} s`}
+    <span className="inline-flex items-center gap-1.5 tabular-nums">
+      {seg >= 58 ? (
+        <>
+          testando agora
+          <CircleNotch aria-hidden className="size-3.5 animate-spin text-acento" />
+        </>
+      ) : (
+        `próximo teste em ${seg} s`
+      )}
     </span>
   );
 }
