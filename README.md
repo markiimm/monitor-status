@@ -38,7 +38,7 @@ Next.js (Vercel, região gru1) ──▶ RPC public.monitor_painel() ──▶ J
 
 - **`http` em vez de `pg_net` para os testes.** O `pg_net` é assíncrono e marca o horário do lote inteiro, então todo serviço aparecia com a mesma latência. A extensão `http` é síncrona e permite cronometrar cada pedido de verdade. O `pg_net` ficou só para os alertas, onde não bloquear o ciclo é o que importa.
 - **Seguro por padrão.** As tabelas do schema `monitor` têm RLS ligado e nenhuma política: ninguém lê direto pela API. A página acessa uma única função de leitura (`security definer`) que devolve só o necessário.
-- **Teste avulso protegido contra SSRF.** Só aceita http(s) nas portas 80 e 443, resolve o DNS e bloqueia IPs privados, localhost e o endereço de metadados da nuvem **em cada salto de redirecionamento**, com limite de 5 saltos, 10 s no total e 8 testes por minuto por IP.
+- **Teste avulso protegido contra SSRF.** Só aceita http(s) nas portas 80 e 443, resolve o DNS e bloqueia IPs privados, localhost e o endereço de metadados da nuvem **em cada salto de redirecionamento** (inclusive IPv4 escrito em formato IPv6), com limite de 5 saltos, 10 s no total e 8 testes por minuto por IP.
 - **Mesma origem para tudo.** A função do teste roda em São Paulo (`gru1`), perto do banco (`sa-east-1`), para os números do teste avulso baterem com os do monitor.
 - **Atualização sem WebSocket.** A página usa ISR de 5 s e o navegador pede dados novos logo depois de cada ciclo do cron, então o "último teste" fica sempre fresco sem conexão aberta.
 - **Limpeza automática.** Um segundo job apaga verificações com mais de 95 dias, para o banco não crescer sem limite.
@@ -59,7 +59,19 @@ Next.js (Vercel, região gru1) ──▶ RPC public.monitor_painel() ──▶ J
 3. Copie `.env.example` para `.env.local` e preencha a URL e a chave publicável do projeto.
 4. `npm install` e `npm run dev`.
 
-Para monitorar outro serviço:
+## Testes
+
+```bash
+npm test          # validação de endereços, teste avulso e formatação
+npm run typecheck
+```
+
+Os testes rodam sem internet e sem banco: `fetch` e DNS são simulados. O GitHub Actions repete testes, tipos e build a cada push.
+
+**Limite conhecido:** o DNS é consultado na validação e de novo na conexão, então um domínio que troque de IP nesse intervalo não é coberto.
+
+## Monitorar outro serviço
+
 
 ```sql
 insert into monitor.servicos (slug, nome, url, grupo, ordem)

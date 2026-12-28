@@ -1,7 +1,7 @@
-import dns from "node:dns/promises";
 import net from "node:net";
 import tls from "node:tls";
 import { NextRequest, NextResponse } from "next/server";
+import { validar } from "@/lib/rede";
 
 // Teste avulso de um site informado pelo visitante. Nada é salvo.
 export const runtime = "nodejs";
@@ -38,41 +38,6 @@ function passouDoLimite(ip: string) {
   acessos.set(ip, recentes);
   if (acessos.size > 5000) acessos.clear();
   return recentes.length > POR_MINUTO;
-}
-
-function ipPrivado(ip: string): boolean {
-  if (net.isIPv6(ip)) {
-    const v = ip.toLowerCase();
-    if (v.startsWith("::ffff:")) return ipPrivado(v.slice(7));
-    return (
-      v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80")
-    );
-  }
-  const [a, b] = ip.split(".").map(Number);
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    a >= 224
-  );
-}
-
-// Só http(s) em portas padrão e só endereços públicos (evita usar o teste para sondar redes internas)
-async function validar(url: URL): Promise<string | null> {
-  if (url.protocol !== "http:" && url.protocol !== "https:")
-    return "Use um endereço http ou https.";
-  if (url.port && url.port !== "80" && url.port !== "443") return "Só testo as portas 80 e 443.";
-  if (url.username || url.password) return "Tire o usuário e a senha do endereço.";
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal"))
-    return "Esse endereço é de rede interna.";
-  const enderecos = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true });
-  if (enderecos.some((e) => ipPrivado(e.address))) return "Esse endereço é de rede interna.";
-  return null;
 }
 
 function certificado(host: string): Promise<{ dias: number; emissor: string | null } | null> {
@@ -120,13 +85,15 @@ export async function POST(req: NextRequest) {
 
   const inicio = performance.now();
   const saltos: Salto[] = [];
-  const ssl = url.protocol === "https:" ? certificado(url.hostname) : Promise.resolve(null);
+  let ssl: ReturnType<typeof certificado> = Promise.resolve(null);
 
   try {
     let atual = url;
     for (let i = 0; i <= MAX_SALTOS; i++) {
       const problema = await validar(atual);
       if (problema) return responder({ ok: false, tipo: "bloqueado", erro: problema }, 400);
+      // Só depois de validar: ler o certificado também abre conexão com o endereço
+      if (i === 0 && url.protocol === "https:") ssl = certificado(url.hostname);
 
       const restante = LIMITE_MS - (performance.now() - inicio);
       const t0 = performance.now();
@@ -141,7 +108,8 @@ export async function POST(req: NextRequest) {
       saltos.push({ url: atual.toString(), status: resposta.status, ms });
 
       const destino = resposta.headers.get("location");
-      if (resposta.status >= 300 && resposta.status < 400 && destino && i < MAX_SALTOS) {
+      if (resposta.status >= 300 && resposta.status < 400 && destino) {
+        if (i === MAX_SALTOS) break;
         atual = new URL(destino, atual);
         continue;
       }
